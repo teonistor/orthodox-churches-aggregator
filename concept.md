@@ -1,0 +1,4 @@
+The following link to a custom Google Maps map of religious institutions, color-coded by the archdiocese they belong to (I will come back with the official names of each of those).
+https://www.google.com/maps/d/u/0/viewer?mid=1lV7r8sqQkIOjiSQ0IJCPhu1v9pvC8vk
+Some are linked to, or land directly above, actual Google Maps entities; which may or may not contain additional information or have links to websites or Facebook pages; which may or may not contain up-to-date information about services and events going on, or more generic "usually it's like this" list.
+I want to gather all this information which can be reasonably reached without logging into social media accounts. You could probably do it as a one-off, but what ways are there to automate or semi-automate the process of gathering it to stay on top of updates?

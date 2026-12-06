@@ -1,0 +1,8 @@
+[extra]
+# Websites or feeds to monitor even when they are not attached to a pin.
+websites = []
+feeds = []
+
+[exclude]
+# URLs to ignore during enrichment.
+urls = []

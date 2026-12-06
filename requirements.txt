@@ -1,0 +1,4 @@
+# The collector intentionally uses only the Python standard library.
+# Python 3.11 or newer is required (for tomllib).
+#
+# Nothing to install. Run:  python3 -m collect --help

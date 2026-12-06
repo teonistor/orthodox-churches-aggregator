@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+data/raw/
+data/snapshots/*/raw/
+data/text/
+data/places_api/
+data/state/
+data/cron.log

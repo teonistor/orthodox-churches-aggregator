@@ -1,0 +1,58 @@
+# Google My Maps pin colour -> archdiocese.
+#
+# Colours are the six-digit hex codes in the My Maps style IDs
+# (e.g. styleUrl "#icon-1670-E65100-nodesc" -> E65100).
+# Pin counts are from the map as checked on 2026-11-30.
+#
+# Fill in `name` when the official title is confirmed. Until then the
+# collector will label that colour "Unassigned (COLOUR)".
+#
+# `note` is free text and is not used for grouping.
+
+E65100:
+  name: Greek Orthodox Archdiocese of Thyateira and Great Britain
+  note: orange, 87 pins
+
+FFD600:
+  name: Romanian Orthodox Archdiocese of Great Britain and Northern Ireland
+  note: yellow, 59 pins
+
+3949AB:
+  name: Russian Orthodox Diocese of Sourozh (Great Britain and Western Europe)
+  note: indigo, 37 pins
+
+01579B:
+  name: Russian Orthodox Diocese of Sourozh (Great Britain and Western Europe)
+  note: blue, 22 pins
+
+0F9D58:
+  name: Antiochian Archdiocese of the British Isles and Ireland
+  note: green, 21 pins
+
+0288D1:
+  name: Serbian Orthodox Church ?
+  note: light blue, 11 pins
+
+FBC02D:
+  name: Romanian Orthodox Archdiocese of Great Britain and Northern Ireland (?)
+  note: amber, 8 pins
+
+FF5252:
+  name: Macedonian? Moldavian? Greek Orthodox Archdiocese of Thyateira and Great Britain (?)
+  note: red, 5 pins
+
+673AB7:
+  name: Georgian / Ukrainian Orthodox Church (?)
+  note: deep purple, 2 pins
+
+C2185B:            # pink
+  name:
+  note: pink, 1 pin
+
+9C27B0:
+  name: Bulgarian Orthodox Church
+  note: purple, 1 pin
+
+FFEA00:
+  name: Romanian Orthodox Archdiocese of Great Britain and Northern Ireland
+  note: bright yellow, 1 pin
