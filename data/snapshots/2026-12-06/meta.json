@@ -1,0 +1,24 @@
+{
+  "date": "2026-12-06",
+  "generated_at": "2026-12-06T22:06:14+00:00",
+  "inventory": {
+    "archdioceses": 10,
+    "linked": 236,
+    "placemarks": 255,
+    "unconfirmed_colours": 1,
+    "unique": 252,
+    "unlinked": 16
+  },
+  "map_mid": "1lV7r8sqQkIOjiSQ0IJCPhu1v9pvC8vk",
+  "places_api": null,
+  "sites_skipped": false,
+  "sources": {
+    "changed_pages": 32,
+    "errors": 3,
+    "events": 0,
+    "feed_items": 126,
+    "feeds": 15,
+    "pages": 52,
+    "sources": 55
+  }
+}
