@@ -30,12 +30,29 @@ Useful variants:
 python3 -m collect inventory          # map only, no website fetching
 python3 -m collect enrich             # refresh sites/feeds using the last inventory
 python3 -m collect report             # rebuild the change report
+python3 -m collect export             # write the static HTML viewer
 python3 -m collect legend             # show colour coverage and missing names
 python3 -m collect status             # counts and last run time
 python3 -m collect run --limit 3      # debug: check only three sources
 ```
 
 Or use the wrapper: `./run.sh`.
+
+## Browser view
+
+`run`, `inventory`, `enrich` and `report` refresh a static HTML view
+automatically. To rebuild it on demand and serve it locally:
+
+```bash
+python3 -m collect export
+python3 -m http.server 8000 --directory data/site
+```
+
+Open <http://localhost:8000/>. The page has a text search, an archdiocese
+filter, a Google-Maps-linked filter, expandable descriptions, links to
+first-party sites/feeds and a source-status table. It also links to
+`inventory.csv` and the latest Markdown report. It is plain HTML/CSS plus a
+few lines of vanilla JavaScript; no external assets or build step.
 
 ## Fill in the archdioceses
 
@@ -87,11 +104,15 @@ data/
   current/meta.json
   changes/<date>.md                    weekly human-readable report
   changes/latest.md
+  site/index.html                      generated browser view (local only)
+  site/inventory.csv                   copy for download
+  site/changes.md                      copy of the latest report
   text/<sha>/<sha>.txt.gz              content-addressed page text (local only)
   state/http.json                      ETag/Last-Modified cache (local only)
 ```
 
-`data/snapshots/*/raw/`, `data/text/`, `data/state/` and `data/places_api/` are gitignored:
+`data/snapshots/*/raw/`, `data/text/`, `data/state/`, `data/places_api/` and
+`data/site/` are gitignored:
 they are large or contain third-party page text. The snapshots, inventory and
 change reports are the durable archive, and `git diff` over `data/current/`
 gives a field-level history.

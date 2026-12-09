@@ -1,6 +1,6 @@
 {
   "date": "2026-12-06",
-  "generated_at": "2026-12-06T22:06:14+00:00",
+  "generated_at": "2026-12-06T22:24:01+00:00",
   "inventory": {
     "archdioceses": 10,
     "linked": 236,
@@ -11,14 +11,14 @@
   },
   "map_mid": "1lV7r8sqQkIOjiSQ0IJCPhu1v9pvC8vk",
   "places_api": null,
-  "sites_skipped": false,
+  "sites_skipped": true,
   "sources": {
-    "changed_pages": 32,
-    "errors": 3,
+    "changed_pages": 15,
+    "errors": 4,
     "events": 0,
     "feed_items": 126,
-    "feeds": 15,
-    "pages": 52,
-    "sources": 55
+    "feeds": 14,
+    "pages": 48,
+    "sources": 51
   }
 }

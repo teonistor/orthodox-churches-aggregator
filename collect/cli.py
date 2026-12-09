@@ -10,7 +10,7 @@ from datetime import date as date_type
 from datetime import datetime, timezone
 from pathlib import Path
 
-from . import diff, mymaps, places, sites
+from . import diff, mymaps, places, sites, viewer
 from .config import ROOT, load_legend, load_settings
 from .http import fetch, save_gzip
 
@@ -150,6 +150,22 @@ def _build_report(
     return diff.write_report(date, markdown)
 
 
+def _export_site(
+    data_dir: Path,
+    inventory: list[dict],
+    sources: list[dict],
+    meta: dict,
+    report_path: Path | None = None,
+) -> Path | None:
+    try:
+        path = viewer.export_site(data_dir, inventory, sources, meta, report_path)
+    except OSError as exc:
+        print(f"warning: could not write HTML viewer: {exc}", file=sys.stderr)
+        return None
+    print(f"HTML: {path.relative_to(ROOT)}")
+    return path
+
+
 def cmd_run(args: argparse.Namespace) -> int:
     settings = load_settings()
     date = args.date or _today()
@@ -223,8 +239,9 @@ def cmd_run(args: argparse.Namespace) -> int:
         encoding="utf-8",
     )
 
+    report_path = None
     if not args.no_report:
-        path = _build_report(
+        report_path = _build_report(
             date,
             inventory,
             sources,
@@ -234,8 +251,9 @@ def cmd_run(args: argparse.Namespace) -> int:
             previous_inventory,
             previous_sources,
         )
-        print(f"Report: {path.relative_to(ROOT)}")
+        print(f"Report: {report_path.relative_to(ROOT)}")
 
+    _export_site(data_dir, inventory, sources, meta, report_path)
     print(f"Snapshot: {snapshot_dir.relative_to(ROOT)}")
     return 0
 
@@ -295,6 +313,7 @@ def cmd_enrich(args: argparse.Namespace) -> int:
     )
     print(f"Sources: {source_stats}")
     print(f"Report: {path.relative_to(ROOT)}")
+    _export_site(data_dir, inventory, sources, meta, path)
     return 0
 
 
@@ -326,6 +345,32 @@ def cmd_report(args: argparse.Namespace) -> int:
         previous_sources,
     )
     print(f"Report: {path.relative_to(ROOT)}")
+    _export_site(data_dir, inventory, sources, meta, path)
+    return 0
+
+
+def cmd_export(args: argparse.Namespace) -> int:
+    settings = load_settings()
+    data_dir = _data_dir(settings)
+    inventory = diff.load_jsonl(data_dir / "current" / "inventory.jsonl")
+    sources = diff.load_jsonl(data_dir / "current" / "sources.jsonl")
+    if not inventory:
+        print("error: no current inventory; run a collection first", file=sys.stderr)
+        return 1
+    meta_path = data_dir / "current" / "meta.json"
+    meta = {}
+    if meta_path.exists():
+        try:
+            meta = json.loads(meta_path.read_text(encoding="utf-8"))
+        except json.JSONDecodeError:
+            meta = {}
+    _write_csv(data_dir / "current" / "inventory.csv", inventory)
+    path = viewer.export_site(data_dir, inventory, sources, meta)
+    print(f"HTML: {path.relative_to(ROOT)}")
+    print(
+        f"Serve with: cd {path.parent.relative_to(ROOT)} "
+        "&& python3 -m http.server 8000"
+    )
     return 0
 
 
@@ -410,6 +455,7 @@ def build_parser() -> argparse.ArgumentParser:
     report = sub.add_parser("report", help="rebuild the change report from current files")
     report.add_argument("--date", help="report date (YYYY-MM-DD)")
 
+    sub.add_parser("export", help="write the static HTML viewer")
     sub.add_parser("legend", help="show colour coverage and legend names")
     sub.add_parser("status", help="show counts and last run time")
     return parser
@@ -426,6 +472,7 @@ def main(argv: list[str] | None = None) -> int:
         "inventory": cmd_inventory,
         "enrich": cmd_enrich,
         "report": cmd_report,
+        "export": cmd_export,
         "legend": cmd_legend,
         "status": cmd_status,
     }
