@@ -54,6 +54,10 @@ first-party sites/feeds and a source-status table. It also links to
 `inventory.csv` and the latest Markdown report. It is plain HTML/CSS plus a
 few lines of vanilla JavaScript; no external assets or build step.
 
+If `data/current/extracted.jsonl` exists, the exporter merges it by `uid` and
+adds two columns: **Schedule (usual)** and **Specific events** (from
+`schedule_text` / `events_text`). Rows with no extraction simply show `—`.
+
 ## Fill in the archdioceses
 
 Edit `archdioceses.yml`. Each colour maps to one official name:

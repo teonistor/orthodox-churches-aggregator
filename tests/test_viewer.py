@@ -58,6 +58,9 @@ class ViewerTests(unittest.TestCase):
         self.assertIn("1 &lt;Street&gt;", html)
         self.assertIn("https://example.org/?a=1&amp;b=2", html)
         self.assertIn("1</strong> feeds / 1 items / 0 events", html)
+        self.assertIn("Schedule (usual)", html)
+        self.assertIn("Specific events", html)
+        self.assertIn("0</strong> with schedule", html)
         self.assertNotIn("<Test>", html)
         self.assertNotIn("<b>", html)
 
@@ -76,6 +79,17 @@ class ViewerTests(unittest.TestCase):
             text = index.read_text(encoding="utf-8")
             self.assertIn("Download CSV", text)
             self.assertIn("Latest report", text)
+
+    def test_render_shows_extracted_schedule_and_events(self) -> None:
+        row = dict(INVENTORY[0])
+        row["uid"] = "mm:1"
+        row["schedule_text"] = "Sun 10:00 Liturgy"
+        row["events_text"] = "2026-12-24 Nativity Vigil"
+        html = render_html([row], SOURCES, {"generated_at": "2026-12-06T00:00:00Z"})
+        self.assertIn("Sun 10:00 Liturgy", html)
+        self.assertIn("2026-12-24 Nativity Vigil", html)
+        self.assertIn("1</strong> with schedule", html)
+        self.assertIn("1</strong> with specific events", html)
 
 
 if __name__ == "__main__":

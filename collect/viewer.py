@@ -115,6 +115,13 @@ def _arch(row: dict) -> str:
     )
 
 
+def _multiline(value) -> str:
+    text = _text(value).strip()
+    if not text:
+        return "—"
+    return f'<div class="cell-text">{_e(text)}</div>'
+
+
 def _search_text(row: dict) -> str:
     fields = [
         row.get("name"),
@@ -124,6 +131,8 @@ def _search_text(row: dict) -> str:
         row.get("description"),
         row.get("folder"),
         row.get("place_id"),
+        row.get("schedule_text"),
+        row.get("events_text"),
         " ".join(_as_list(row.get("phones"))),
         " ".join(_as_list(row.get("emails"))),
         " ".join(_as_list(row.get("websites"))),
@@ -147,6 +156,8 @@ def _place_rows(inventory: list[dict]) -> str:
             f"<td>{_arch(row)}</td>"
             f"<td>{_address(row)}</td>"
             f"<td>{_contacts(row)}</td>"
+            f"<td>{_multiline(row.get('schedule_text'))}</td>"
+            f"<td>{_multiline(row.get('events_text'))}</td>"
             f"<td>{_links(row)}</td>"
             "</tr>"
         )
@@ -269,6 +280,8 @@ def render_html(
     feeds = _unique_feeds(sources)
     feed_items = sum(len(feed.get("items") or []) for feed in feeds)
     events = sum(len(feed.get("events") or []) for feed in feeds)
+    with_schedule = sum(1 for row in inventory if _text(row.get("schedule_text")).strip())
+    with_events = sum(1 for row in inventory if _text(row.get("events_text")).strip())
     generated = _text(meta.get("generated_at") or meta.get("date")) or "unknown"
     arch_values = sorted({_text(row.get("archdiocese")) for row in inventory if row.get("archdiocese")})
 
@@ -313,6 +326,8 @@ def render_html(
     <span><strong>{linked}</strong> linked to Google Maps</span>
     <span><strong>{len(sources)}</strong> sources</span>
     <span><strong>{len(feeds)}</strong> feeds / {feed_items} items / {events} events</span>
+    <span><strong>{with_schedule}</strong> with schedule</span>
+    <span><strong>{with_events}</strong> with specific events</span>
     <span><strong>{errors}</strong> source errors</span>
     <span><strong>{unconfirmed}</strong> unconfirmed colours</span>
   </p>
@@ -336,6 +351,8 @@ def render_html(
           <th>Archdiocese</th>
           <th>Address</th>
           <th>Contact</th>
+          <th>Schedule (usual)</th>
+          <th>Specific events</th>
           <th>Links</th>
         </tr>
       </thead>
@@ -516,6 +533,11 @@ details summary { cursor: pointer; color: var(--muted); font-size: .82rem; }
   white-space: pre-wrap;
   background: var(--soft);
   border-radius: 5px;
+}
+.cell-text {
+  min-width: 12rem;
+  max-width: 28rem;
+  white-space: pre-wrap;
 }
 .badge {
   display: inline-block;

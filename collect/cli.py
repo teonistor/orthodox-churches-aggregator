@@ -36,6 +36,10 @@ CSV_FIELDS = [
     "feature_id",
     "folder",
     "description",
+    "schedule_text",
+    "events_text",
+    "extracted_at",
+    "extraction_status",
     "source_count",
     "first_seen",
     "last_seen",
@@ -125,6 +129,27 @@ def _load_previous(date: str) -> tuple[list[dict], list[dict]]:
         diff.load_jsonl(previous / "inventory.jsonl"),
         diff.load_jsonl(previous / "sources.jsonl"),
     )
+
+
+def _load_extracted(data_dir: Path) -> dict[str, dict]:
+    rows = diff.load_jsonl(data_dir / "current" / "extracted.jsonl")
+    out: dict[str, dict] = {}
+    for row in rows:
+        uid = row.get("uid")
+        if uid:
+            out[uid] = row
+    return out
+
+
+def _merge_extracted(inventory: list[dict], data_dir: Path) -> list[dict]:
+    extracted = _load_extracted(data_dir)
+    for row in inventory:
+        extra = extracted.get(row.get("uid"), {})
+        row["schedule_text"] = extra.get("schedule_text", "")
+        row["events_text"] = extra.get("events_text", "")
+        row["extracted_at"] = extra.get("extracted_at", "")
+        row["extraction_status"] = extra.get("status", "")
+    return inventory
 
 
 def _build_report(
@@ -232,7 +257,6 @@ def cmd_run(args: argparse.Namespace) -> int:
 
     _write_snapshot(snapshot_dir, inventory, sources, meta)
     _write_jsonl(data_dir / "current" / "inventory.jsonl", inventory)
-    _write_csv(data_dir / "current" / "inventory.csv", inventory)
     _write_jsonl(data_dir / "current" / "sources.jsonl", sources)
     (data_dir / "current" / "meta.json").write_text(
         json.dumps(meta, indent=2, ensure_ascii=False, sort_keys=True) + "\n",
@@ -253,6 +277,8 @@ def cmd_run(args: argparse.Namespace) -> int:
         )
         print(f"Report: {report_path.relative_to(ROOT)}")
 
+    _merge_extracted(inventory, data_dir)
+    _write_csv(data_dir / "current" / "inventory.csv", inventory)
     _export_site(data_dir, inventory, sources, meta, report_path)
     print(f"Snapshot: {snapshot_dir.relative_to(ROOT)}")
     return 0
@@ -313,6 +339,8 @@ def cmd_enrich(args: argparse.Namespace) -> int:
     )
     print(f"Sources: {source_stats}")
     print(f"Report: {path.relative_to(ROOT)}")
+    _merge_extracted(inventory, data_dir)
+    _write_csv(current / "inventory.csv", inventory)
     _export_site(data_dir, inventory, sources, meta, path)
     return 0
 
@@ -345,6 +373,8 @@ def cmd_report(args: argparse.Namespace) -> int:
         previous_sources,
     )
     print(f"Report: {path.relative_to(ROOT)}")
+    _merge_extracted(inventory, data_dir)
+    _write_csv(data_dir / "current" / "inventory.csv", inventory)
     _export_site(data_dir, inventory, sources, meta, path)
     return 0
 
@@ -364,6 +394,7 @@ def cmd_export(args: argparse.Namespace) -> int:
             meta = json.loads(meta_path.read_text(encoding="utf-8"))
         except json.JSONDecodeError:
             meta = {}
+    _merge_extracted(inventory, data_dir)
     _write_csv(data_dir / "current" / "inventory.csv", inventory)
     path = viewer.export_site(data_dir, inventory, sources, meta)
     print(f"HTML: {path.relative_to(ROOT)}")
